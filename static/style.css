@@ -1,0 +1,400 @@
+/* ==========================================================================
+   Agenda da clínica - style.css
+
+   Ideia visual: a recepção de uma clínica. Lateral em azul-índigo, com o
+   verde-água só onde há identificação (item ativo do menu, selo do CRM).
+   O destaque da interface é a agenda do dia: cada médico tem uma faixa de
+   8h às 18h e cada consulta é um bloco de 30 minutos, colorido pela situação
+   (agendada, confirmada, realizada, cancelada, faltou).
+
+   Organização:
+   1. Variáveis (cores e fontes)   2. Base   3. Estrutura da página
+   4. Menu lateral                 5. Filtros e botões
+   6. Tabelas                      7. Componentes (CRM, etiquetas de status)
+   8. Agenda do dia                9. Fichas de detalhe
+   10. Responsivo e acessibilidade
+   ========================================================================== */
+
+/* 1. Variáveis ------------------------------------------------------------ */
+:root {
+    color-scheme: light dark;
+
+    --papel: #f3f5f9;
+    --superficie: #ffffff;
+    --realce: #f6f8fb;
+    --tinta: #1a2033;
+    --suave: #56607a;
+    --linha: #d9deea;
+
+    --lateral: #1f2747;
+    --lateral-ativo: #151b35;
+    --lateral-texto: #d3d9ee;
+    --lateral-suave: #97a1c4;
+
+    --acao: #34459a;
+    --acao-texto: #ffffff;
+    --link: #2c449d;
+    --verde-agua: #4fd1b5;       /* detalhes sobre a lateral escura */
+    --verde-texto: #0f7a68;      /* o mesmo verde, legivel sobre fundo claro */
+
+    --agendada: #3b6fd1;
+    --confirmada: #14877b;
+    --realizada: #68768c;
+    --cancelada: #c2453d;
+    --faltou: #b97a0e;
+
+    --raio: 4px;
+    --fonte: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --fonte-titulo: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --papel: #0f1220;
+        --superficie: #171b2e;
+        --realce: #1d2237;
+        --tinta: #e6e9f5;
+        --suave: #9aa3c0;
+        --linha: #2a3050;
+
+        --lateral: #121733;
+        --lateral-ativo: #0a0e22;
+        --lateral-texto: #c6cdea;
+        --lateral-suave: #8b95ba;
+
+        --acao: #4a5fc4;
+        --link: #8fa6f5;
+        --verde-texto: #5fd9c3;
+
+        --agendada: #7aa2f0;
+        --confirmada: #4cc2b2;
+        --realizada: #94a3b8;
+        --cancelada: #ef8a80;
+        --faltou: #e5b252;
+    }
+}
+
+/* 2. Base ----------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--papel);
+    color: var(--tinta);
+    font-family: var(--fonte);
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+h1, h2 {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+}
+h1 { font-size: 1.7rem; }
+h2 { font-size: 1.1rem; }
+
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible { outline: 2px solid var(--verde-texto); outline-offset: 2px; }
+
+/* 3. Estrutura da página -------------------------------------------------- */
+.app {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+.principal {
+    max-width: 88rem;
+    padding: 2rem clamp(1rem, 2vw, 1.75rem) 3rem;
+}
+
+.cabecalho { margin-bottom: 1.25rem; }
+.cabecalho .crm { margin-left: 0.5rem; vertical-align: middle; }
+.sub { margin: 0.4rem 0 0; max-width: 62ch; color: var(--suave); }
+
+.bloco {
+    margin-top: 1.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--linha);
+}
+.bloco h2 { margin-bottom: 0.75rem; }
+
+.voltar { display: inline-block; margin-top: 1.75rem; }
+.vazio { padding: 2rem 1rem; color: var(--suave); }
+
+/* 4. Menu lateral --------------------------------------------------------- */
+.lateral {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    height: 100vh;
+    padding: 1.5rem 1rem;
+    background: var(--lateral);
+    color: var(--lateral-texto);
+}
+
+.marca {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: #ffffff;
+    font-family: var(--fonte-titulo);
+    font-size: 1.1rem;
+    font-weight: 650;
+    line-height: 1.2;
+    text-decoration: none;
+}
+.marca-pulso { flex: none; width: 2.2rem; color: var(--verde-agua); }
+
+.lateral nav { display: flex; flex-direction: column; gap: 0.15rem; }
+.lateral nav a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--raio);
+    color: var(--lateral-texto);
+    text-decoration: none;
+    transition: background-color 0.12s;
+}
+.lateral nav a:hover { background: rgba(255, 255, 255, 0.08); }
+.lateral nav a.ativo {
+    background: var(--lateral-ativo);
+    color: #ffffff;
+    box-shadow: inset 3px 0 0 var(--verde-agua);
+}
+.lateral :focus-visible { outline-color: var(--verde-agua); }
+.contagem { color: var(--lateral-suave); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+
+/* 5. Filtros e botões ----------------------------------------------------- */
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1rem;
+}
+.filtros label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    color: var(--suave);
+    font-size: 0.82rem;
+}
+.filtros select,
+.filtros input {
+    min-width: 11rem;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+    background: var(--superficie);
+    color: var(--tinta);
+    font: inherit;
+}
+.filtros button {
+    padding: 0.5rem 1.1rem;
+    border: 0;
+    border-radius: var(--raio);
+    background: var(--acao);
+    color: var(--acao-texto);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter 0.12s;
+}
+.filtros button:hover { filter: brightness(1.15); }
+.limpar { padding-bottom: 0.45rem; }
+
+/* navegação por dia, acima da agenda */
+.dias form { display: flex; align-items: end; gap: 0.75rem; margin-left: 0.5rem; }
+.dias .botao { align-self: end; }
+.botao {
+    display: inline-block;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+    background: var(--superficie);
+    color: var(--link);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.12s;
+}
+.botao:hover { background: var(--realce); }
+
+/* 6. Tabelas -------------------------------------------------------------- */
+.tabela-rolavel {
+    overflow-x: auto;
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+    background: var(--superficie);
+}
+
+table { width: 100%; border-collapse: collapse; }
+
+th, td {
+    padding: 0.5rem 0.55rem;
+    border-bottom: 1px solid var(--linha);
+    text-align: left;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+td { font-size: 0.9rem; }
+th {
+    background: var(--realce);
+    color: var(--suave);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: var(--realce); }
+
+th.num, td.num { text-align: right; }
+td.quebra { white-space: normal; }
+
+.rodape-tabela { margin: 0.6rem 0 0; color: var(--suave); font-size: 0.85rem; }
+
+/* 7. Componentes ---------------------------------------------------------- */
+
+/* registro profissional do médico, como um selo */
+.crm {
+    display: inline-block;
+    padding: 0.05em 0.65em;
+    border: 1.5px solid var(--verde-texto);
+    border-radius: 4px;
+    color: var(--verde-texto);
+    font-size: 0.82rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* a cor da situação vem do atributo data-status (blocos e etiquetas) */
+[data-status="agendada"]   { --cor: var(--agendada); }
+[data-status="confirmada"] { --cor: var(--confirmada); }
+[data-status="realizada"]  { --cor: var(--realizada); }
+[data-status="cancelada"]  { --cor: var(--cancelada); }
+[data-status="faltou"]     { --cor: var(--faltou); }
+
+.etiqueta { display: inline-flex; align-items: center; gap: 0.45rem; }
+.etiqueta::before {
+    content: "";
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 2px;
+    background: var(--cor, var(--suave));
+}
+
+.legenda { display: flex; flex-wrap: wrap; gap: 1.25rem; margin: 0 0 0.75rem; color: var(--suave); font-size: 0.85rem; }
+.legenda strong { color: var(--tinta); font-variant-numeric: tabular-nums; }
+
+/* 8. Agenda do dia -------------------------------------------------------- */
+.agenda {
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+    background: var(--superficie);
+}
+
+.agenda-eixo,
+.agenda-linha {
+    display: grid;
+    grid-template-columns: minmax(11rem, 16rem) minmax(0, 1fr);
+    align-items: center;
+    gap: 1.25rem;
+    padding: 0.55rem 1rem;
+}
+.agenda-eixo { padding-bottom: 0.4rem; }
+.agenda-linha { border-top: 1px solid var(--linha); }
+
+.agenda-quem { display: flex; flex-direction: column; min-width: 0; }
+.agenda-quem span { overflow: hidden; color: var(--suave); font-size: 0.85rem; text-overflow: ellipsis; white-space: nowrap; }
+
+/* horas cheias acima das faixas */
+.escala { position: relative; height: 1.1rem; color: var(--suave); font-size: 0.72rem; }
+.escala span { position: absolute; top: 0; padding-left: 3px; line-height: 1.1rem; }
+
+/* faixa de um médico: divisórias de hora, intervalo de almoço e os blocos */
+.trilho { position: relative; height: 1.6rem; }
+.divisoria { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--linha); }
+.almoco {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(135deg, transparent 0 4px, var(--linha) 4px 5px);
+}
+.bloco-consulta {
+    position: absolute;
+    top: 0.2rem;
+    bottom: 0.2rem;
+    border-radius: 3px;
+    background: var(--cor, var(--suave));
+    box-shadow: 0 0 0 1px var(--superficie);
+}
+.bloco-consulta:hover { z-index: 1; outline: 2px solid var(--tinta); outline-offset: 1px; }
+.bloco-consulta:focus-visible { z-index: 1; }
+
+/* 9. Fichas de detalhe ---------------------------------------------------- */
+.fichas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    gap: 0 3rem;
+}
+
+.ficha {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.4rem 1.5rem;
+    margin: 0;
+}
+.ficha dt { color: var(--suave); }
+.ficha dd { margin: 0; }
+
+.valor-destaque {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: 2.3rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+}
+.valor-detalhe { margin: 0.35rem 0 0; }
+
+/* 10. Responsivo e acessibilidade ----------------------------------------- */
+@media (max-width: 52rem) {
+    .app { grid-template-columns: minmax(0, 1fr); }
+
+    .lateral {
+        position: static;
+        flex-direction: row;
+        align-items: center;
+        gap: 1rem;
+        height: auto;
+        padding: 0.75rem 1rem;
+        overflow-x: auto;
+    }
+    .lateral nav { flex-direction: row; }
+    .lateral nav a { gap: 0.5rem; white-space: nowrap; }
+    .marca { white-space: nowrap; }
+
+    .agenda-eixo,
+    .agenda-linha { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }
+    .agenda-eixo > :first-child { display: none; }
+    /* faixa estreita: mostra uma hora sim, outra não */
+    .escala span:nth-child(even) { display: none; }
+
+    .dias form { margin-left: 0; }
+    h1 { font-size: 1.45rem; }
+    .valor-destaque { font-size: 2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+}

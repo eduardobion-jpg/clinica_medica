@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% set secao = "medicos" %}
+{% block titulo %}{{ medico.nome }}{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <h1>{{ medico.nome }} {{ m.crm(medico.crm) }}</h1>
+    <p class="sub">{{ medico.especialidade }}</p>
+</header>
+
+<section class="bloco">
+    <h2>Dados do médico</h2>
+    <dl class="ficha">
+        <dt>id_medico</dt><dd>{{ medico.id_medico }}</dd>
+        <dt>nome</dt><dd>{{ medico.nome }}</dd>
+        <dt>crm</dt><dd>{{ medico.crm }}</dd>
+        <dt>id_especialidade</dt><dd>{{ medico.id_especialidade }} ({{ medico.especialidade }})</dd>
+    </dl>
+</section>
+
+<section class="bloco">
+    <h2>Consultas do médico</h2>
+    {% if consultas %}
+    <div class="tabela-rolavel">
+        <table>
+            <thead>
+                <tr>
+                    <th>id_consulta</th><th>data_hora</th><th>Paciente</th>
+                    <th>status</th><th class="num">valor</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in consultas %}
+                <tr>
+                    <td><a href="{{ url_for('detalhe_consulta', id_consulta=c.id_consulta) }}">{{ c.id_consulta }}</a></td>
+                    <td>{{ c.data_hora }}</td>
+                    <td><a href="{{ url_for('detalhe_paciente', id_paciente=c.id_paciente) }}">{{ c.paciente }}</a></td>
+                    <td>{{ m.status(c.status) }}</td>
+                    <td class="num">{{ c.valor|reais }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="rodape-tabela">
+        {{ consultas|length }} consultas. Valor das realizadas:
+        {{ consultas|selectattr('status', 'equalto', 'realizada')|sum(attribute='valor')|reais }}.
+    </p>
+    {% else %}
+    <p class="vazio">Este médico ainda não tem consultas.</p>
+    {% endif %}
+</section>
+
+<a class="voltar" href="{{ url_for('listar_medicos') }}">Voltar para a lista de médicos</a>
+{% endblock %}

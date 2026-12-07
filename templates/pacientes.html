@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% set secao = "pacientes" %}
+{% block titulo %}Pacientes{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <h1>Pacientes</h1>
+    <p class="sub">Tabela pacientes com todas as colunas, a idade e o número de consultas de cada paciente.</p>
+</header>
+
+<form class="filtros" method="get" action="{{ url_for('listar_pacientes') }}">
+    <label>Nome ou e-mail
+        <input type="search" name="q" value="{{ filtro.q }}">
+    </label>
+    <button type="submit">Filtrar</button>
+    {% if filtro.q %}
+    <a class="limpar" href="{{ url_for('listar_pacientes') }}">Limpar filtro</a>
+    {% endif %}
+</form>
+
+{% if pacientes %}
+<div class="tabela-rolavel">
+    <table>
+        <thead>
+            <tr>
+                <th title="Chave primária">id_paciente</th>
+                <th>nome</th>
+                <th>data_nascimento</th>
+                <th class="num">Idade</th>
+                <th>telefone</th>
+                <th>email</th>
+                <th class="num">Consultas</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in pacientes %}
+            <tr>
+                <td>{{ p.id_paciente }}</td>
+                <td><a href="{{ url_for('detalhe_paciente', id_paciente=p.id_paciente) }}">{{ p.nome }}</a></td>
+                <td>{{ p.data_nascimento }}</td>
+                <td class="num">{{ p.data_nascimento|idade }}</td>
+                <td>{{ p.telefone }}</td>
+                <td>{{ p.email }}</td>
+                <td class="num">{{ p.consultas }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="rodape-tabela">Mostrando {{ pacientes|length }} de {{ total }} pacientes.</p>
+{% else %}
+<p class="vazio">Nenhum paciente encontrado com esse filtro. <a href="{{ url_for('listar_pacientes') }}">Limpar filtro</a></p>
+{% endif %}
+{% endblock %}

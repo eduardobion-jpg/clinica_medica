@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% set secao = "consultas" %}
+{% block titulo %}Consulta {{ c.id_consulta }}{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <h1>Consulta {{ c.id_consulta }}</h1>
+    <p class="sub">{{ c.paciente }} com {{ c.medico }}, em {{ c.data|dia_semana }}, {{ c.data }}, às {{ c.hora }}.</p>
+</header>
+
+<p class="valor-destaque">{{ c.valor|reais }}</p>
+<p class="valor-detalhe">{{ m.status(c.status) }}</p>
+
+<div class="fichas">
+    <section class="bloco">
+        <h2>Consulta</h2>
+        <dl class="ficha">
+            <dt>id_consulta</dt><dd>{{ c.id_consulta }}</dd>
+            <dt>data_hora</dt><dd>{{ c.data_hora }}</dd>
+            <dt>status</dt><dd>{{ m.status(c.status) }}</dd>
+            <dt>valor</dt><dd>{{ c.valor|reais }}</dd>
+            <dt>Especialidade</dt><dd>{{ c.especialidade }}</dd>
+        </dl>
+    </section>
+
+    <section class="bloco">
+        <h2>Paciente</h2>
+        <dl class="ficha">
+            <dt>id_paciente</dt><dd><a href="{{ url_for('detalhe_paciente', id_paciente=paciente.id_paciente) }}">{{ paciente.id_paciente }}</a></dd>
+            <dt>nome</dt><dd>{{ paciente.nome }}</dd>
+            <dt>idade</dt><dd>{{ paciente.data_nascimento|idade }} anos</dd>
+            <dt>telefone</dt><dd>{{ paciente.telefone }}</dd>
+            <dt>email</dt><dd>{{ paciente.email }}</dd>
+        </dl>
+    </section>
+
+    <section class="bloco">
+        <h2>Médico</h2>
+        <dl class="ficha">
+            <dt>id_medico</dt><dd><a href="{{ url_for('detalhe_medico', id_medico=medico.id_medico) }}">{{ medico.id_medico }}</a></dd>
+            <dt>nome</dt><dd>{{ medico.nome }}</dd>
+            <dt>crm</dt><dd>{{ m.crm(medico.crm) }}</dd>
+            <dt>Especialidade</dt><dd>{{ c.especialidade }}</dd>
+        </dl>
+    </section>
+</div>
+
+<a class="voltar" href="{{ url_for('index', data=c.data_iso) }}">Voltar para a agenda deste dia</a>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% set secao = "consultas" %}
+{% block titulo %}Consultas{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <h1>Consultas</h1>
+    <p class="sub">Tabela consultas com todas as colunas. Nome do paciente, do médico e a especialidade vêm das tabelas relacionadas.</p>
+</header>
+
+<form class="filtros" method="get" action="{{ url_for('listar_consultas') }}">
+    <label>Situação
+        <select name="status">
+            <option value="">Todas</option>
+            {% for s in status %}
+            <option value="{{ s }}"{% if s == filtro.status %} selected{% endif %}>{{ s|capitalize }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Médico
+        <select name="medico">
+            <option value="0">Todos</option>
+            {% for med in medicos %}
+            <option value="{{ med.id_medico }}"{% if med.id_medico == filtro.medico %} selected{% endif %}>{{ med.nome }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Dia
+        <input type="date" name="dia" value="{{ filtro.dia }}">
+    </label>
+    <button type="submit">Filtrar</button>
+    {% if filtro.status or filtro.medico or filtro.dia %}
+    <a class="limpar" href="{{ url_for('listar_consultas') }}">Limpar filtros</a>
+    {% endif %}
+</form>
+
+{% if consultas %}
+<div class="tabela-rolavel">
+    <table>
+        <thead>
+            <tr>
+                <th title="Chave primária">id_consulta</th>
+                <th title="Chave estrangeira para pacientes">id_paciente</th>
+                <th>Paciente</th>
+                <th title="Chave estrangeira para medicos">id_medico</th>
+                <th>Médico</th>
+                <th>Especialidade</th>
+                <th>data_hora</th>
+                <th>status</th>
+                <th class="num">valor</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in consultas %}
+            <tr>
+                <td><a href="{{ url_for('detalhe_consulta', id_consulta=c.id_consulta) }}">{{ c.id_consulta }}</a></td>
+                <td>{{ c.id_paciente }}</td>
+                <td><a href="{{ url_for('detalhe_paciente', id_paciente=c.id_paciente) }}">{{ c.paciente }}</a></td>
+                <td>{{ c.id_medico }}</td>
+                <td><a href="{{ url_for('detalhe_medico', id_medico=c.id_medico) }}">{{ c.medico }}</a></td>
+                <td>{{ c.especialidade }}</td>
+                <td>{{ c.data_hora }}</td>
+                <td>{{ m.status(c.status) }}</td>
+                <td class="num">{{ c.valor|reais }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="rodape-tabela">
+    Mostrando {{ consultas|length }} de {{ total }} consultas. Valor das realizadas listadas:
+    {{ consultas|selectattr('status', 'equalto', 'realizada')|sum(attribute='valor')|reais }}.
+</p>
+{% else %}
+<p class="vazio">Nenhuma consulta encontrada com esses filtros. <a href="{{ url_for('listar_consultas') }}">Limpar filtros</a></p>
+{% endif %}
+{% endblock %}

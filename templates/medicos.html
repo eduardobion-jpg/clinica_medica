@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% set secao = "medicos" %}
+{% block titulo %}Médicos{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <h1>Médicos</h1>
+    <p class="sub">Tabela medicos com todas as colunas, o nome da especialidade e o número de consultas de cada médico.</p>
+</header>
+
+<form class="filtros" method="get" action="{{ url_for('listar_medicos') }}">
+    <label>Especialidade
+        <select name="especialidade">
+            <option value="0">Todas</option>
+            {% for e in especialidades %}
+            <option value="{{ e.id_especialidade }}"{% if e.id_especialidade == filtro.especialidade %} selected{% endif %}>{{ e.nome }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Nome ou CRM
+        <input type="search" name="q" value="{{ filtro.q }}">
+    </label>
+    <button type="submit">Filtrar</button>
+    {% if filtro.especialidade or filtro.q %}
+    <a class="limpar" href="{{ url_for('listar_medicos') }}">Limpar filtros</a>
+    {% endif %}
+</form>
+
+{% if medicos %}
+<div class="tabela-rolavel">
+    <table>
+        <thead>
+            <tr>
+                <th title="Chave primária">id_medico</th>
+                <th>nome</th>
+                <th>crm</th>
+                <th title="Chave estrangeira para especialidades">id_especialidade</th>
+                <th>Especialidade</th>
+                <th class="num">Consultas</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for med in medicos %}
+            <tr>
+                <td>{{ med.id_medico }}</td>
+                <td><a href="{{ url_for('detalhe_medico', id_medico=med.id_medico) }}">{{ med.nome }}</a></td>
+                <td>{{ m.crm(med.crm) }}</td>
+                <td>{{ med.id_especialidade }}</td>
+                <td>{{ med.especialidade }}</td>
+                <td class="num">{{ med.consultas }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="rodape-tabela">Mostrando {{ medicos|length }} de {{ total }} médicos.</p>
+{% else %}
+<p class="vazio">Nenhum médico encontrado com esses filtros. <a href="{{ url_for('listar_medicos') }}">Limpar filtros</a></p>
+{% endif %}
+{% endblock %}

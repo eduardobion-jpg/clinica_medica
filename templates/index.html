@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% set secao = "index" %}
+{% block titulo %}Agenda do dia{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <h1>Agenda de {{ dia|dia_semana }}, {{ dia|data_br }}</h1>
+    <p class="sub">Cada bloco é uma consulta de 30 minutos. Abra um bloco para ver os detalhes.</p>
+</header>
+
+<div class="filtros dias">
+    <a class="botao" href="{{ url_for('index', data=anterior.isoformat()) }}">Dia anterior</a>
+    <a class="botao" href="{{ url_for('index', data=proximo.isoformat()) }}">Próximo dia</a>
+    <a class="botao" href="{{ url_for('index') }}">Hoje</a>
+    <form method="get" action="{{ url_for('index') }}">
+        <label>Ir para o dia
+            <input type="date" name="data" value="{{ dia.isoformat() }}">
+        </label>
+        <button type="submit">Ir</button>
+    </form>
+</div>
+
+{% if agenda %}
+{{ m.legenda(contagem, status) }}
+
+<div class="agenda">
+    <div class="agenda-eixo">
+        <span></span>
+        {{ m.escala(eixo) }}
+    </div>
+    {% for g in agenda %}
+    <div class="agenda-linha">
+        <span class="agenda-quem">
+            <a href="{{ url_for('detalhe_medico', id_medico=g.id_medico) }}"><strong>{{ g.medico }}</strong></a>
+            <span>{{ g.especialidade }}</span>
+        </span>
+        {{ m.trilho(g, eixo) }}
+    </div>
+    {% endfor %}
+</div>
+
+<section class="bloco">
+    <h2>Consultas do dia</h2>
+    <div class="tabela-rolavel">
+        <table>
+            <thead>
+                <tr>
+                    <th>Hora</th><th>id_consulta</th><th>Paciente</th><th>Médico</th>
+                    <th>Especialidade</th><th>status</th><th class="num">valor</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in consultas %}
+                <tr>
+                    <td>{{ c.hora }}</td>
+                    <td><a href="{{ url_for('detalhe_consulta', id_consulta=c.id_consulta) }}">{{ c.id_consulta }}</a></td>
+                    <td><a href="{{ url_for('detalhe_paciente', id_paciente=c.id_paciente) }}">{{ c.paciente }}</a></td>
+                    <td><a href="{{ url_for('detalhe_medico', id_medico=c.id_medico) }}">{{ c.medico }}</a></td>
+                    <td>{{ c.especialidade }}</td>
+                    <td>{{ m.status(c.status) }}</td>
+                    <td class="num">{{ c.valor|reais }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% else %}
+<p class="vazio">Nenhuma consulta neste dia. Escolha outra data acima.</p>
+{% endif %}
+
+<section class="bloco">
+    <h2>Tabelas do banco</h2>
+    <div class="tabela-rolavel">
+        <table>
+            <thead>
+                <tr><th>Tabela</th><th>Colunas</th><th class="num">Registros</th></tr>
+            </thead>
+            <tbody>
+                {% for t in tabelas %}
+                <tr>
+                    <td><a href="{{ url_for(t.endpoint) }}">{{ t.tabela }}</a></td>
+                    <td class="quebra">{{ colunas[t.tabela]|join(", ") }}</td>
+                    <td class="num">{{ t.total }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

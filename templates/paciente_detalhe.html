@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% set secao = "pacientes" %}
+{% block titulo %}{{ paciente.nome }}{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <h1>{{ paciente.nome }}</h1>
+    <p class="sub">{{ paciente.data_nascimento|idade }} anos, nascido em {{ paciente.data_nascimento }}.</p>
+</header>
+
+<section class="bloco">
+    <h2>Dados do paciente</h2>
+    <dl class="ficha">
+        <dt>id_paciente</dt><dd>{{ paciente.id_paciente }}</dd>
+        <dt>nome</dt><dd>{{ paciente.nome }}</dd>
+        <dt>data_nascimento</dt><dd>{{ paciente.data_nascimento }}</dd>
+        <dt>telefone</dt><dd>{{ paciente.telefone }}</dd>
+        <dt>email</dt><dd>{{ paciente.email }}</dd>
+    </dl>
+</section>
+
+<section class="bloco">
+    <h2>Histórico de consultas</h2>
+    {% if consultas %}
+    <div class="tabela-rolavel">
+        <table>
+            <thead>
+                <tr>
+                    <th>id_consulta</th><th>data_hora</th><th>Médico</th><th>Especialidade</th>
+                    <th>status</th><th class="num">valor</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in consultas %}
+                <tr>
+                    <td><a href="{{ url_for('detalhe_consulta', id_consulta=c.id_consulta) }}">{{ c.id_consulta }}</a></td>
+                    <td>{{ c.data_hora }}</td>
+                    <td><a href="{{ url_for('detalhe_medico', id_medico=c.id_medico) }}">{{ c.medico }}</a></td>
+                    <td>{{ c.especialidade }}</td>
+                    <td>{{ m.status(c.status) }}</td>
+                    <td class="num">{{ c.valor|reais }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="rodape-tabela">
+        {{ consultas|length }} consultas. Valor das realizadas:
+        {{ consultas|selectattr('status', 'equalto', 'realizada')|sum(attribute='valor')|reais }}.
+    </p>
+    {% else %}
+    <p class="vazio">Este paciente ainda não tem consultas.</p>
+    {% endif %}
+</section>
+
+<a class="voltar" href="{{ url_for('listar_pacientes') }}">Voltar para a lista de pacientes</a>
+{% endblock %}

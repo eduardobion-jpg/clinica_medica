@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titulo %}Agenda{% endblock %} | Agenda da clínica</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="app">
+    <aside class="lateral">
+        <a class="marca" href="{{ url_for('index') }}">
+            <svg class="marca-pulso" viewBox="0 0 32 16" aria-hidden="true">
+                <polyline points="0,8 8,8 11,2 15,14 19,8 32,8" fill="none" stroke="currentColor"
+                          stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Agenda<br>da clínica</span>
+        </a>
+        <nav aria-label="Seções">
+            <a href="{{ url_for('index') }}"{% if secao == 'index' %} class="ativo" aria-current="page"{% endif %}>Agenda do dia</a>
+            {% for t in tabelas %}
+            <a href="{{ url_for(t.endpoint) }}"{% if secao == t.secao %} class="ativo" aria-current="page"{% endif %}>
+                <span>{{ t.rotulo }}</span>
+                <span class="contagem">{{ t.total }}</span>
+            </a>
+            {% endfor %}
+        </nav>
+    </aside>
+
+    <main class="principal">
+        {% block conteudo %}{% endblock %}
+    </main>
+</div>
+</body>
+</html>

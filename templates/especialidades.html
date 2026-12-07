@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% set secao = "especialidades" %}
+{% block titulo %}Especialidades{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <h1>Especialidades</h1>
+    <p class="sub">Tabela especialidades com todas as colunas. Abra uma especialidade para ver os médicos dela.</p>
+</header>
+
+<div class="tabela-rolavel">
+    <table>
+        <thead>
+            <tr>
+                <th title="Chave primária">id_especialidade</th>
+                <th>nome</th>
+                <th class="num">Médicos</th>
+                <th class="num">Consultas</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in especialidades %}
+            <tr>
+                <td>{{ e.id_especialidade }}</td>
+                <td><a href="{{ url_for('listar_medicos', especialidade=e.id_especialidade) }}">{{ e.nome }}</a></td>
+                <td class="num">{{ e.medicos }}</td>
+                <td class="num">{{ e.consultas }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="rodape-tabela">{{ especialidades|length }} especialidades.</p>
+{% endblock %}

@@ -1,0 +1,46 @@
+{# Componentes reutilizados. Uso:  {% import "macros.html" as m %}  ...  {{ m.status(c.status) }} #}
+
+{# Situacao da consulta, com o marcador de cor #}
+{% macro status(valor) -%}
+<span class="etiqueta" data-status="{{ valor }}">{{ valor|capitalize }}</span>
+{%- endmacro %}
+
+{# Registro profissional do medico, desenhado como um selo #}
+{% macro crm(valor) -%}
+<span class="crm" title="Registro no Conselho Regional de Medicina">{{ valor }}</span>
+{%- endmacro %}
+
+{# Legenda das cores, com a contagem de cada situacao #}
+{% macro legenda(contagem, lista) -%}
+<p class="legenda">
+    {% for s in lista %}
+    <span class="etiqueta" data-status="{{ s }}">{{ s|capitalize }} <strong>{{ contagem.get(s, 0) }}</strong></span>
+    {% endfor %}
+</p>
+{%- endmacro %}
+
+{# Horas cheias acima das faixas de cada medico #}
+{% macro escala(eixo) -%}
+<div class="escala" aria-hidden="true">
+    {% for h in eixo.horas %}
+    <span style="left: {{ h.pos }}%">{{ h.rotulo }}</span>
+    {% endfor %}
+</div>
+{%- endmacro %}
+
+{# Faixa de um medico no dia: um bloco de 30 minutos por consulta #}
+{% macro trilho(grupo, eixo) -%}
+<div class="trilho">
+    <span class="almoco" style="left: {{ eixo.almoco.esq }}%; width: {{ eixo.almoco.larg }}%" title="Intervalo de almoço"></span>
+    {% for h in eixo.horas %}
+    <span class="divisoria" style="left: {{ h.pos }}%"></span>
+    {% endfor %}
+    {% for c in grupo.consultas %}
+    <a class="bloco-consulta" data-status="{{ c.status }}"
+       style="left: {{ c.esq }}%; width: {{ c.larg }}%"
+       href="{{ url_for('detalhe_consulta', id_consulta=c.id_consulta) }}"
+       title="{{ c.hora }}, {{ c.paciente }} ({{ c.status }})"
+       aria-label="{{ c.hora }}, {{ c.paciente }}, {{ c.status }}"></a>
+    {% endfor %}
+</div>
+{%- endmacro %}

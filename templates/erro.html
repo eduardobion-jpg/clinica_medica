@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Não encontrado{% endblock %}
+
+{% block conteudo %}
+<header class="cabecalho">
+    <h1>{{ mensagem }}</h1>
+    <p class="sub">Volte para a <a href="{{ url_for('index') }}">agenda do dia</a> ou escolha uma tabela no menu.</p>
+</header>
+{% endblock %}
